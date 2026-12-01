@@ -407,6 +407,29 @@ Shipped on PR #2 (build mode, one PR per phase, nothing merged and nothing deplo
 
 Shipped on PR #2 (build mode, one PR per phase, nothing merged and nothing deployed): `claimOf`, `evidencedTerms`, `termLines`, `evidenceSplit` and `locationTerm` in `src/scoring.js`, the profile-side branch in `portfolioMatch`, `lanes` on `roleBand`, the split chip row and the withheld note in `src/panel.js`, a dashed `.term.missing` chip in `src/style.css`, and `tests/evidence.test.mjs` with six tests — **117 passing, up from 111; run, not asserted** — fault-injected five ways (pooling the chips by `points === 0` fails 1, dropping `portfolioMatch`'s profile-side zero fails 1, printing `+0` for a withheld term fails 1, dropping `locationTerm`'s no-input branch fails 1, claiming a zero for `C0` over an empty people list fails 1), `npm run check` green. One existing assertion now includes the band's new `lanes` field, stricter rather than weaker. Both `lines` and the chips are now derived from one array, so the evidence disclosure and the card cannot disagree. **PRD 391 → 395, 5 lines of headroom.** Extended **B-01** and **B-10**.
 
+**B-32 · Location was the last term with a weight and no rule, and the shipped comparison ran backwards** — filed and resolved 2026-12-01 as PRD **§9.7**, with **invariant (31)**. §9.1's table has carried `location 5` since 2026-11-03. Before today `location` appeared in the PRD in five places and none of them was a rule: a carried field in §8.4, a component of §8.5's third dedup key, a weight in §9.1, a summand in §9.3 invariant 2, and an *example* in §9.4's invariant (27) paragraph — which specified the term's **explanation** on 2026-11-24 while nothing anywhere said what it scored. That is the 2026-11-07 constraint (*a term with a weight and no rule is where the document never looked*) on its last remaining instance in §9.
+
+**Run rather than argued, against the shipped `locationTerm` in `src/scoring.js` and the default profile in `src/model.js`** (`locations: ['United States','London','United Kingdom']`). The function lowercases both sides and asks `job.location.includes(saved)`:
+
+| posting `location` | points | printed |
+| --- | --- | --- |
+| `San Francisco, CA` | **0** | not one of the locations you listed |
+| `New York, NY` | **0** | not one of the locations you listed |
+| `Ann Arbor, MI` | **0** | not one of the locations you listed |
+| `Remote` / `Remote - US` | **0** | not one of the locations you listed |
+| `Seattle, WA, United States` | 5 | matches a location you listed |
+| `London, UK` | 5 | matches a location you listed |
+| **`New London, CT`** | **5** | matches a location you listed |
+| **`Londonderry, NH`** | **5** | matches a location you listed |
+
+So with her own saved profile the term scores **0 on every US posting that does not happen to spell the country**, and the **whole term** on two New England towns, on the substring `london`. The direction is the defect: containment asks whether *her entry* appears in *the posting's string*, when the fit question is whether the posting's place falls inside one of her entries — and a country never appears inside a city. Hence §9.7's whole-comma-separated-component test, which keeps `Seattle, WA, United States` (the provider wrote the containment) and refuses both `San Francisco, CA` (unresolvable without a gazetteer Hoshi has not got — Principle 2) and `New London` (a substring inside a component). This is **invariant (28)'s defect one term over**: 2026-11-25 built one canonical company key and pointed no consumer at the other free-text join in the same score line.
+
+**Two further things the run turned up.** First, `if(job?.locationMatch===true)` awards the full term **before her list is read at all**, and the line it prints — *matches a location you listed* — names no entry, so invariant (18)'s naming rule and invariant (27)'s derivation are both unreachable on that path. A stored boolean holding a term's whole award is §9.2's decay-clock finding of 2026-11-11 arriving one term over, and §9.7 refuses it. Second, **`workplaceType` is never read**, so the arrangement and the place were one field: `Remote` scores 0, and a remote role whose place field is the employer's head office scores on the head office. Greenhouse sends no workplace type at all (§8.4), which is why §9.7's arrangement falls back to the place field's own value rather than to a default.
+
+**What §9.7 does not do**, deliberately: it does not check a remote posting's eligibility scope. `Remote — US only` is a work-authorization restriction, §9.1's gate owns those, and the restriction lives in description prose §8.4 caps — so the remote band is 0.6 of the term and states that the scope was unchecked, rather than 1.0 with an implied clearance. Location satisfies no gate.
+
+**The patch is in the 2026-12-01 brief as a fenced block and is unapplied.** No code was written to `src/` and no test was run or asserted. **The four lines §9.7 cost were paid down to four by merging §9.5's `**§7.2's second tiebreak is narrowed by the same problem**` paragraph into the `dateKind` paragraph it names as its own** — one finding in two paragraphs, 2026-11-29's merge precedent, nothing cut. PRD 395 → 399.
+
 ---
 
 ## Rejected

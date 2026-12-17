@@ -533,6 +533,36 @@ So with her own saved profile the term scores **0 on every US posting that does 
 
 ---
 
+**B-41 · The bank's employer scoping rests on an optional box, and where it is filled the bank compares the two names itself** — filed and resolved 2026-12-17 inside PRD **§11** as **invariant (38)**. §11 has carried `scope` and invariant (7) since 2026-10-22, and the trap it names is the *stale specific*: an answer written for one employer filled into another's form because the label matched. Both halves of the guard that was supposed to stop it turn out to rest on something nothing required.
+
+**The defect, and it is 11-15's narrowness lesson pointed at a join rather than at a constraint.** `saveAnswer` takes `company=''` and the Settings form's *Company (if specific)* input carries no `required`, so an `employer-specific` answer can be stored with no employer at all — and `usableAnswer` guards on `answer.company && company && answer.company.toLowerCase()!==company.toLowerCase()`, whose first conjunct makes the whole refusal conditional on the box having been filled. Where it *was* filled, the comparison is a raw lowercase equality: the **sixth** consumer to compare company strings by hand after the five invariant (28) collected on 2026-11-25, in the one file that already exports `companyMatch`. 11-25's own entry said *an unspecified comparison is not one rule missing but one per surface* and listed five surfaces; the bank was not among them, because invariant (28) was written in §9.2 and the audit never crossed into §11.
+
+**Run rather than argued, against the shipped `saveAnswer` and `usableAnswer`.** One answer to *"Why do you want to work here?"*, written inside a Stripe application, scope `employer-specific`, `editedAt` after every application below:
+
+```
+saved as                    | form at Google  | form at Stripe  | form at Stripe, Inc.
+company box left blank      | FILLS           | FILLS           | FILLS
+company typed "Stripe"      | no fill         | FILLS           | no fill
+company typed "Stripe, Inc."| no fill         | no fill         | FILLS
+
+the one key, on the same pairs:  Stripe / Stripe, Inc. -> normalised (match)
+                                 Stripe / Google       -> different
+                                 Stripe / Stripe Technologies -> unresolved
+                                 Stripe / (blank)      -> incomparable
+```
+
+So the bank is **too permissive and too strict at once**: blank, the Stripe sentence is offered into a Google form with both of §11's guards passing; spelled `Stripe, Inc.`, it is refused at the employer it was written for, on a pair `companyMatch` in the same file calls a match. The review card catches the first only if she reads the answer under the label — which is Principle 1 working, not the scope rule working.
+
+**The requirement.** An `employer-specific` answer owes the application it was written for, the employer read off that job and never typed (Principle 6); a write without one is refused rather than stored unscoped (Principle 5). The fill path takes invariant (28)'s one key and compares no company strings of its own, and the key's four relations resolve differently here than in §9.2 because what fails is a **fill** rather than a score: `exact` and `normalised` permit one; `unresolved` and `incomparable` refuse, since a withheld term can print both strings and leave her to settle the pair where a fill cannot be half-made. The pair is named in the skipped-question line, the held count is stated as a number, and a `normalised` fill prints both strings on the review card. **Because the bank is current state, the rule re-runs on read** — an answer already stored unscoped is withdrawn from the fill path rather than grandfathered, the repair invariant (8) already has and invariant (14)'s append-only field could not.
+
+**Refused on the record, so no later run re-proposes it.** (i) Resolving `unresolved` the way §9.2 does — award nothing, name the pair, carry on — is wrong here: §9.2's consumer is a number on a card, and a fill has no withheld state. (ii) Scoping by the answer's *text* rather than by the stored employer, which is the name-extracted-from-prose that invariant (7)'s own sentence refuses. (iii) Widening `companyKey` so `Stripe` reaches `Stripe Technologies`, which is the corporate-structure claim §9.2 refuses on the OFLC publisher's own statement that a name is not an employer. (iv) Asking her to confirm at the save surface that the employer is right, which is B-29's refused shape — Hoshi's job delegated to the user.
+
+**One note for B-29, which this does not resolve.** That item owes the bank's *entry point*: banking from a field `inspectFields` returned, with label and selector as the question's provenance. Today's change gives the **employer** a provenance and leaves the **question** without one, so the two halves of the same record now have different standards — which is the argument for B-29 rather than a new item.
+
+**Deliberately not done, and a future run must not do it without noticing it is two findings.** §11 says invariant (7)'s recency clause compares `editedAt` against *the application it was written for*, while `usableAnswer` compares it against the application being filled **now**. Those are different rules, the code's is the stronger one, and the document's reads as satisfied by construction. One change per run; this is a second finding in the same function and is filed here rather than folded in.
+
+---
+
 ## Rejected
 
 **R-01 · Three of the five rows in PRD §2's competitor-failure table** — cut 2026-10-04 on the Sunday pass, which took §2 from thirteen lines to three. Reasons, so none of them is re-added by a later Saturday research run:
@@ -778,3 +808,15 @@ Rechecked in Python because §10.4 carries arithmetic — all reproduce: the sum
 **What stayed, because an implementation can be wrong against it.** All four row types with their conditions and the `[assumption]` 7 days; the no-person-no-row rule and its Principles 2 and 6 clause; the reordering (the cooling row above *new role*) **with its justification**, since the order is a requirement and the reason it is that order is what stops a later run reverting it; the cap's no-overflow-surface sentence and the `3 / 3` header's misreading, which is one sentence rather than a probe; invariant (21) in full; invariant (34) in full; and the B-37 pointer to the half of the verb that is still unowned.
 
 **Do not re-add** to §7.3: a sentence whose subject is this document or this loop (*nothing in this document had put them there*, *the category drafts without the person*); any `Added <date>` lead-in; a probe transcript with day counts and point deltas; a competitor quotation that grounds a refusal; or the refused stronger ordering rule. **Do not remove** the four row types, the 7-day tag, the cooling-row ordering or its one-sentence reason, the not-shown count, either invariant, or the B-37 pointer. Density after the cut: **188 words a line**, which moves §7.3 from first to sixth and makes §10.5 (106) and §9.2 (149) the next places to measure.
+
+---
+
+**R-26 · §11's three Simplify quotations and its review-before-submit parenthetical** — cut 2026-12-17, not on a Sunday pass: this is the line-and-word payment for B-41's requirement, taken in the same paragraph the requirement lands in. **§11's scope paragraph 268 words to 218 before the addition, 1 source line to 1, PRD 399 → 399.**
+
+**Why it goes, by rules already written here.** The 11-29 test asks whether a competitor quotation grounds a **requirement** or a **refusal**, and that only the first belongs in the PRD. The three quoted sentences — *"The fields below are automatically saved in this browser only"*, *"we'll automatically fill in inputs with corresponding labels using these values"*, *"Copilot will attempt to autofill unique questions using your profile"* — grounded the observation that a shipped product does label matching with no company scoping and infers from a profile; the rules they sat beside (the `scope` field, invariant (7), Principle 2's refusal of profile inference) all stand without them, which is that test's own criterion. The parenthetical — *"Review-before-submit is not the difference here: Simplify's docs say 'You still review the completed application and click the final Submit button yourself' too. Scoping is."* — grounds a **refusal** (no run may claim Principle 1 as the category difference), which R-22 and R-25 already established belongs in LOOP.md and this file; it is in the 2026-10-22 changelog entry and in B-19's Done entry, verbatim, so it is a third copy.
+
+**And the evidence it was carrying is now stronger rather than absent.** The hazard §11 names is the stale specific, and until today the only thing evidencing it was a competitor's help centre. B-41 measured it in Hoshi's own shipped bank. A rule evidenced by the product's own behaviour does not need a rival's documentation to justify its existence.
+
+**What stayed.** The `saving-custom-questions` link is gone with the quotations; the **autofill-settings** link was doing real work in a second place — §11's third paragraph claims Simplify's settings list *"Disability"* among the writable fields and carried no link of its own — so it moved there with the vendor disclosure, at no line cost. That is R-14's fold-before-delete step, which is the precondition for any citation cut.
+
+**Do not re-add** to §11: a Simplify quotation that evidences label matching or profile inference (the rules stand without it, and B-41's probe is the stronger grounding); the review-before-submit parenthetical in any wording (it is a refusal, and it is recorded twice already); a sentence whose subject is this document or this loop.
